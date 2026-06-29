@@ -958,27 +958,197 @@ GET /utils/memo?memo=SGVsbG8gV29ybGQ=&memo_type=text
 
 ### Network Status
 
+<details>
+<summary><strong>Example: /network-status</strong></summary>
+
+**Request:**
+```bash
+curl -X GET https://api.example.com/network-status
+```
+
+**Response:**
 ```json
 {
   "success": true,
   "data": {
     "network": "testnet",
+    "horizonUrl": "https://horizon-testnet.stellar.org",
     "latestLedger": {
-      "sequence": 123456,
-      "closedAt": "2024-07-01T12:00:00Z",
-      "transactionCount": 42,
-      "operationCount": 89
+      "sequence": 456789,
+      "closedAt": "2024-06-29T14:30:45Z",
+      "transactionCount": 127,
+      "operationCount": 342,
+      "totalCoins": "50000000000.0000000",
+      "feePool": "12345.6789"
     },
     "fees": {
       "baseFeeInStroops": 100,
-      "baseFeeInXLM": "0.0000100"
+      "baseFeeInXLM": "0.0000100",
+      "basereserveInStroops": 5000000,
+      "baseReserveInXLM": "0.5000000"
     },
     "protocol": {
       "version": 21
     }
-  }
+  },
+  "meta": {}
 }
 ```
+
+</details>
+
+### Base Fee
+
+<details>
+<summary><strong>Example: /network/base-fee</strong></summary>
+
+**Request:**
+```bash
+# Get current base fee (cached)
+curl -X GET https://api.example.com/network/base-fee
+
+# Get fresh base fee (bypass cache)
+curl -X GET https://api.example.com/network/base-fee?fresh=true
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "baseFeeStroops": 100,
+    "baseFeeXLM": "0.0000100",
+    "ledgerSequence": 456789,
+    "ledgerClosedAt": "2024-06-29T14:30:45Z",
+    "note": "Base fee is in stroops. 1 XLM = 10,000,000 stroops. Cached for 5 seconds."
+  },
+  "meta": {}
+}
+```
+
+**Headers:**
+- `X-Cache: HIT` — served from cache
+- `X-Cache: MISS` — fetched live from Horizon
+
+</details>
+
+### Validators
+
+<details>
+<summary><strong>Example: /network/validators</strong></summary>
+
+**Request:**
+```bash
+# Get validator list (cached)
+curl -X GET https://api.example.com/network/validators
+
+# Get fresh validator list (bypass cache)
+curl -X GET https://api.example.com/network/validators?fresh=true
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "validators": [
+      {
+        "publicKey": "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN",
+        "homeDomain": "stellar.org",
+        "isOrganization": true,
+        "history": {
+          "lastModifiedLedger": 456789,
+          "subentryCount": 12
+        },
+        "currentStatus": "active"
+      },
+      {
+        "publicKey": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "homeDomain": null,
+        "isOrganization": false,
+        "history": {
+          "lastModifiedLedger": 456788,
+          "subentryCount": 5
+        },
+        "currentStatus": "active"
+      }
+    ],
+    "total": 87,
+    "byOrganisation": {
+      "stellar.org": [
+        {
+          "publicKey": "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN",
+          "homeDomain": "stellar.org",
+          "isOrganization": true,
+          "history": {
+            "lastModifiedLedger": 456789,
+            "subentryCount": 12
+          },
+          "currentStatus": "active"
+        }
+      ]
+    },
+    "ungrouped": [
+      {
+        "publicKey": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "homeDomain": null,
+        "isOrganization": false,
+        "history": {
+          "lastModifiedLedger": 456788,
+          "subentryCount": 5
+        },
+        "currentStatus": "active"
+      }
+    ]
+  },
+  "meta": {}
+}
+```
+
+**Fields:**
+- `validators` — normalized list of all validators
+- `total` — total count of validators
+- `byOrganisation` — validators grouped by home domain
+- `ungrouped` — validators without a home domain
+
+</details>
+
+### Ledger Timing
+
+<details>
+<summary><strong>Example: /network/ledger-timing</strong></summary>
+
+**Request:**
+```bash
+curl -X GET https://api.example.com/network/ledger-timing
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "avgCloseTimeSeconds": 5.2,
+    "minCloseTime": 4.8,
+    "maxCloseTime": 6.1,
+    "stdDeviation": 0.41,
+    "consistency": "stable",
+    "sampledLedgers": 100,
+    "analysisNote": "Based on the last 100 ledgers. Stellar targets ~5 second ledger close times. Stable = low variance, Variable = moderate variance, Unstable = high variance."
+  },
+  "meta": {}
+}
+```
+
+**Fields:**
+- `avgCloseTimeSeconds` — average ledger close time in seconds
+- `minCloseTime` — minimum observed close time
+- `maxCloseTime` — maximum observed close time
+- `stdDeviation` — standard deviation of close times
+- `consistency` — overall status: `"stable"`, `"variable"`, or `"unstable"`
+- `sampledLedgers` — number of ledgers used in analysis
+
+</details>
 
 ### Fee Estimate
 
